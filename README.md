@@ -42,12 +42,12 @@ and decompress with:
 tar --zstd -xvf archive.tar.zst
 ```
 
-Place the extracted `.h5` files under `$STABLEWM_HOME` (default `~/.stable_worldmodel`):
+Place the extracted `.h5` files under `$STABLEWM_HOME/datasets/` (`$STABLEWM_HOME` defaults to `~/.stable_worldmodel`):
 ```bash
 export STABLEWM_HOME=/path/to/your/storage
 ```
 
-| Dataset | Data config | Eval config | File under `$STABLEWM_HOME` |
+| Dataset | Data config | Eval config | File under `$STABLEWM_HOME/datasets` |
 |---|---|---|---|
 | PushT | `pusht` | `pusht` | `pusht_expert_train.h5` |
 | OGBench Cube | `ogb` | `cube` | `ogbench/cube_single_expert.h5` |
@@ -195,7 +195,7 @@ python print_analysis.py GOLeWM-pusht-4slots GOLeWM-pusht-4slots-{noct,noglobal,
 
 ## Pretrained checkpoints
 
-All 32 runs of the paper (main results, OC-RGB baseline, PushT ablations) are on Hugging Face at
+All 30 runs of the paper (main results, OC-RGB baseline, PushT ablations) are on Hugging Face at
 [JunkyByte/GOLeWM](https://huggingface.co/JunkyByte/GOLeWM). Each run is a folder with `config.json`,
 `config.yaml` and `weights_epoch_10.pt`. Download one run (drop `--include` for all of them) into
 `$STABLEWM_HOME/checkpoints/` and load it:
