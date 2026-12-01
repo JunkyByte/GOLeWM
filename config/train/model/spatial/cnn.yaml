@@ -1,0 +1,12 @@
+corrector:
+  input_feature_dim: 64
+  feature_dim: 64
+
+spatial_encoder:
+  _target_: golewm.savi.encoder.SaviCnnEncoder
+  image_size: ${img_size}
+  content_layer: ${loss.contrastive.cnn_content_layer}
+  content_dim: ${eval:'${.num_channels}[${loss.contrastive.cnn_content_layer}]'}
+  num_channels: [32, 64, 64, 64]
+  kernel_sizes: [5, 5, 5, 5]
+  strides: [1, 2, 1, 1]

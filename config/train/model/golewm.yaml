@@ -1,0 +1,88 @@
+defaults:
+  - spatial@encoder: cnn
+
+_target_: golewm.GOLeWM
+
+encoder:
+  _target_: golewm.savi.slot_encoder.SlotEncoder
+  corrector:
+    _target_: golewm.savi.corrector.Corrector
+    num_slots: 3
+    slot_dim: 128
+    hidden_dim: 128
+    num_iterations: 3
+    temperature: 1.0
+  initializer:
+    _target_: golewm.savi.initializer.Learned
+    num_slots: ${..corrector.num_slots}
+    slot_dim: ${..corrector.slot_dim}
+    normalize: true  # Learned only: LayerNorm (no affine) on the initial slots
+
+predictor:
+  _target_: golewm.savi.dynamics.make_slot_ar_predictor
+  num_slots: ${..encoder.corrector.num_slots}
+  slot_dim: ${..encoder.corrector.slot_dim}
+  act_emb_dim: ${embed_dim}
+  input_buffer_size: ${history_size}
+  num_layers: 4
+  num_heads: 6
+  dim_head: 64
+  token_dim: ${eval:'${.num_heads} * ${.dim_head}'}
+  mlp_dim: 768
+  dropout: 0.0
+  emb_dropout: 0.0
+  residual: true
+
+global_predictor:
+  _target_: golewm.module.ARPredictor
+  num_frames: ${history_size}
+  input_dim: ${embed_dim}
+  hidden_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  depth: 3
+  heads: 8
+  mlp_dim: 1024
+  dim_head: 64
+  dropout: 0.1
+  emb_dropout: 0.0
+
+pred_proj:
+  _target_: golewm.module.MLP
+  input_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  hidden_dim: 1024
+  norm_fn:
+    _target_: torch.nn.BatchNorm1d
+    _partial_: true
+
+action_encoder:
+  _target_: golewm.module.Embedder
+  input_dim: ???
+  emb_dim: ${embed_dim}
+
+slot_aggregator:
+  _target_: golewm.savi.slot_aggregator.SlotAggregator
+  num_slots: ${..encoder.corrector.num_slots}
+  slot_dim: ${..encoder.corrector.slot_dim}
+  token_dim: ${embed_dim}
+  num_heads: 8
+  num_layers: 3
+  hidden_dim: 512
+  num_register_tokens: 1
+  dropout: 0.0
+
+projector:
+  _target_: golewm.module.MLP
+  input_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  hidden_dim: 1024
+  norm_fn:
+    _target_: torch.nn.BatchNorm1d
+    _partial_: true
+
+contrastive_proj:
+  _target_: golewm.module.MLP
+  input_dim: ${model.encoder.spatial_encoder.content_dim}
+  hidden_dim: ${.input_dim}
+  output_dim: 32
+  norm_fn: null

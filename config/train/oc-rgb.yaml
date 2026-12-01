@@ -1,0 +1,13 @@
+# OC-RGB baseline: GOLeWM with the slot loss detached (alpha 0) and RGB reconstruction
+# in place of the global JEPA and SIGReg losses.
+defaults:
+  - golewm
+  - _self_
+
+output_model_name: OC-RGB
+
+loss:
+  global_jepa: {weight: 0.0}
+  slot: {alpha: 0.0}
+  sigreg: {weight: 0.0}
+  rgb_recon: {enabled: true, weight: 100.0}

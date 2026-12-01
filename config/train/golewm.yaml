@@ -1,0 +1,85 @@
+defaults:
+  - _self_
+  - launcher: local
+  - data: pusht
+  - model: golewm
+
+output_model_name: GOLeWM
+run_name: ${output_model_name}-${data.short_name}
+subdir: ${hydra:job.id}
+ckpt_path: null  # weights_epoch_N.pt; skips to epoch N and fast-forwards LR
+ckpt_epoch: null  # override if filename has no epoch_N
+
+num_workers: 12
+train_split: 0.9
+seed: 3072
+img_size: 192
+embed_dim: 192
+history_size: 3
+
+# off by default to make exact runs from main experiments (that were run without)
+speed:  # opt-in CNN encoder speed-ups (~1.8x on the encoder). Same state_dict keys, numerics differ slightly
+  channels_last: false  # override with speed.channels_last=true
+  compile_encoder: false  # override with speed.compile_encoder=true
+
+trainer:
+  max_epochs: 10
+  devices: auto
+  accelerator: gpu
+  precision: bf16
+  gradient_clip_val: 1.0
+
+loader:
+  # Global batch size; train.py divides by GPU count for per-rank loaders.
+  batch_size: 128
+  num_workers: ${num_workers}
+  persistent_workers: True
+  prefetch_factor: 2
+  pin_memory: True
+
+optimizer:
+  type: AdamW
+  lr: 5e-5
+  encoder_lr: null
+  weight_decay: 1e-3
+
+num_preds: 1
+
+diagnostics:
+  enabled: true
+  log_grad_norms: false
+
+loss:
+  global_jepa: {weight: 1.0}
+  slot:
+    weight: 1.0
+    type: relative  # raw | relative (within-index variance normalized)
+    eps: 1e-6
+    alpha: 0.1  # gradient into history slots (0: detached)
+    beta: 0.0   # gradient into target slots
+    ramp: 0.1   # slot loss weight ramp over this fraction of training
+  sigreg:
+    weight: 0.09
+    kwargs:
+      knots: 17
+      num_proj: 1024
+  contrastive:
+    weight: 2e-3
+    temperature: 0.1
+    exclude_boundary: true  # false: pool over all cells, incl. border cells with padded receptive fields
+    cnn_content_layer: 1  # CNN block (0-3) whose features are pooled
+    ramp: 0.1
+  rgb_recon:
+    enabled: false
+    weight: 100.0
+    image_size: 64
+    num_channels: [64, 64, 64, 64]
+    kernel_sizes: [5, 5, 5, 5]
+    strides: [1, 1, 1, 1]
+
+viz:
+  slot_masks:
+    enabled: true
+    interval: 500
+  rgb_recon:
+    interval: 500

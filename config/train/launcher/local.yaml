@@ -1,0 +1,15 @@
+# @package _global_
+# Local launcher configuration (no SLURM)
+
+defaults:
+  - override /hydra/launcher: basic
+
+wandb:
+  enabled: True
+  config:
+    entity: null  # set to your WandB entity (see README)
+    project: golewm
+    name: ${run_name}
+    id: ${subdir}
+    resume: allow
+    log_model: False
