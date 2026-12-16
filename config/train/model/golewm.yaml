@@ -12,6 +12,7 @@ encoder:
     hidden_dim: 128
     num_iterations: 3
     temperature: 1.0
+    gru_gate_bias: 2.0  # GRU update-gate init bias (init only)
   initializer:
     _target_: golewm.savi.initializer.Learned
     num_slots: ${..corrector.num_slots}

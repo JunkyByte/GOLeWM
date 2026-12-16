@@ -17,10 +17,9 @@ img_size: 192
 embed_dim: 192
 history_size: 3
 
-# off by default to make exact runs from main experiments (that were run without)
-speed:  # opt-in CNN encoder speed-ups (~1.8x on the encoder). Same state_dict keys, numerics differ slightly
-  channels_last: false  # override with speed.channels_last=true
-  compile_encoder: false  # override with speed.compile_encoder=true
+speed:  # CNN encoder speed-ups (~1.8x on the encoder). Same state_dict keys, numerics differ slightly
+  channels_last: true
+  compile_encoder: true
 
 trainer:
   max_epochs: 10

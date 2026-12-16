@@ -14,6 +14,7 @@ class Corrector(nn.Module):
         hidden_dim: int = 128,
         epsilon: float = 1e-8,
         temperature: float = 1.0,
+        gru_gate_bias: float = 2.0,
         **obsolete,
     ) -> None:
         super().__init__()
@@ -28,6 +29,7 @@ class Corrector(nn.Module):
         self.hidden_dim = hidden_dim
         self.epsilon = epsilon
         self.temperature = temperature
+        self.gru_gate_bias = gru_gate_bias
         self.scale = slot_dim ** -0.5
 
         self.feature_proj = nn.Sequential(
@@ -52,6 +54,18 @@ class Corrector(nn.Module):
             nn.ReLU(),
             nn.Linear(hidden_dim, slot_dim),
         )
+
+    @torch.no_grad()
+    def init_update_(self) -> None:
+        """Init the GRU and residual MLP; run after xavier (slot_encoder.init_slot_attention_)."""
+        torch.nn.init.zeros_(self.gru.bias_ih)
+        torch.nn.init.zeros_(self.gru.bias_hh)
+        torch.nn.init.orthogonal_(self.gru.weight_hh)
+        d = self.slot_dim  # GRUCell gate order: r, z, n
+        self.gru.bias_hh[d:2 * d].fill_(self.gru_gate_bias)
+        # Zero last residual-MLP layer: the MLP starts as identity.
+        torch.nn.init.zeros_(self.mlp[-1].weight)
+        torch.nn.init.zeros_(self.mlp[-1].bias)
 
     def forward(
         self,

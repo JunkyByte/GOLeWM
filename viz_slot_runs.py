@@ -43,7 +43,7 @@ from scipy.optimize import linear_sum_assignment
 from torchvision.transforms import v2 as transforms
 
 from golewm.loading import instantiate_frozen, load_model_cfg, load_train_yaml, resolve_weights
-from golewm.savi.visualizations import create_segmentation_overlay
+from golewm.savi.visualizations import create_segmentation_overlay, upsample_masks
 from golewm.utils import infer_img_size, to_hwc
 
 GAP = 3
@@ -170,21 +170,14 @@ def encode_masks(weights: Path, clips, img_size_override, batch_size, device):
     return out, img_size
 
 
-def upsample(masks: np.ndarray, size: int) -> torch.Tensor:
-    """(T, S, h, w) -> (T, S, size, size), still summing to 1 over S."""
-    t = torch.from_numpy(masks)
-    up = F.interpolate(t, size=(size, size), mode="bilinear", align_corners=False).clamp(min=0)
-    return up / up.sum(dim=1, keepdim=True).clamp(min=1e-8)
-
-
 def soft_iou_matrix(ref, other) -> np.ndarray:
     """Soft IoU between every ref slot and every other slot, pooled over all clips and frames."""
     s_ref, s_oth = ref[0].shape[1], other[0].shape[1]
     inter = np.zeros((s_ref, s_oth))
     union = np.zeros((s_ref, s_oth))
     for a, b in zip(ref, other):
-        a = upsample(a, ALIGN_RES).transpose(0, 1).reshape(s_ref, 1, -1)
-        b = upsample(b, ALIGN_RES).transpose(0, 1).reshape(1, s_oth, -1)
+        a = upsample_masks(a, ALIGN_RES).transpose(0, 1).reshape(s_ref, 1, -1)
+        b = upsample_masks(b, ALIGN_RES).transpose(0, 1).reshape(1, s_oth, -1)
         inter += torch.minimum(a, b).sum(-1).double().numpy()
         union += torch.maximum(a, b).sum(-1).double().numpy()
     return inter / np.maximum(union, 1e-8)
@@ -312,7 +305,7 @@ def tag(tile: np.ndarray, text: str) -> np.ndarray:
 def render_run(rgb, masks, order, n_colors, args, own_index):
     """rgb (T, 3, V, V); masks (T, S, h, w). Returns agg tiles [T] and slot tiles [n_aligned][T] (None = empty)."""
     t = rgb.shape[0]
-    up = upsample(masks, args.viz_size)
+    up = upsample_masks(masks, args.viz_size)
     if args.mask_mode == "sharp":
         up = sharpen(up)
     v = args.viz_size
@@ -456,6 +449,8 @@ def main():
     for rep in report["pairs"]:
         print(f"  {labels[rep['a']]} ~ {labels[rep['b']]}: mean matched soft IoU={rep['mean_matched_iou']}", flush=True)
 
+    # Raw clip frames (K, T, H, W, 3) uint8, so figures can be redrawn without the dataset.
+    np.savez_compressed(out_dir / "frames.npz", frames=np.stack([c["frames"] for c in clips]))
     (out_dir / "samples.json").write_text(
         json.dumps(
             {

@@ -3,7 +3,7 @@
 
 Adriano Donninelli, Emanuele Panizon (AREA Science Park)
 
-**Abstract:** Joint-Embedding predictive architectures (JEPAs) provide an efficient framework for learning world models by predicting how latent representations change in response to actions. In many such models, the learned representation summarizes the scene, leaving individual entities and interactions implicit. Object-centric encoders make individual objects explicit, but often rely on image or feature reconstruction during training. In this work, we introduce GOLeWM (Global and Object-centric LeWorldModel), a framework that jointly learns object-centric representations and their action-conditioned dynamics from pixels without reconstruction or pretraining. GOLeWM trains a shared object-centric encoder with two predictive branches. The global branch aggregates object representations into a scene embedding and predicts how it changes, with SIGReg discouraging collapse. The object-level branch predicts how entities evolve, allowing planning directly in object space. We benchmark GOLeWM on four visual-control environments, achieving a mean success rate of 92.9%, exceeding the averages for LeWorldModel (79.8%), Sub-JEPA (86.1%), and DINO-WM (84.8%).
+**Abstract:** Joint-Embedding predictive architectures (JEPAs) provide an efficient framework for learning world models by predicting how latent representations change in response to actions. In many such models, the learned representation summarizes the scene, leaving individual entities and interactions implicit. Object-centric encoders make individual objects explicit, but often rely on image or feature reconstruction during training. In this work, we introduce GOLeWM (Global and Object-centric LeWorldModel), a framework that jointly learns object-centric representations and their action-conditioned dynamics from pixels without reconstruction or pretraining. GOLeWM trains a shared object-centric encoder with two predictive branches. The global branch aggregates object representations into a scene embedding and predicts how it changes, with SIGReg discouraging collapse. The object-level branch predicts how entities evolve, allowing planning directly in object space. We benchmark GOLeWM on four visual-control environments, achieving a mean success rate of 93.2%, exceeding the averages for LeWorldModel (79.8%), Sub-JEPA (86.1%), and DINO-WM (84.8%).
 
 <p align="center">
    <b>[ <a href="https://arxiv.org/abs/2611.41536">Paper</a> | <a href="https://huggingface.co/JunkyByte/GOLeWM">Checkpoints</a> ]</b>
@@ -195,7 +195,7 @@ python print_analysis.py GOLeWM-pusht-4slots GOLeWM-pusht-4slots-{noct,noglobal,
 
 ## Pretrained checkpoints
 
-All 30 runs of the paper (main results, OC-RGB baseline, PushT ablations) are on Hugging Face at
+The 26 GOLeWM runs of the paper (main results and ablations) are on Hugging Face at
 [JunkyByte/GOLeWM](https://huggingface.co/JunkyByte/GOLeWM). Each run is a folder with `config.json`,
 `config.yaml` and `weights_epoch_10.pt`. Download one run (drop `--include` for all of them) into
 `$STABLEWM_HOME/checkpoints/` and load it:
