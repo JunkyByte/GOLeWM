@@ -24,6 +24,7 @@ This codebase builds on [stable-worldmodel](https://github.com/galilai-group/sta
 
 **Installation** (Python 3.12, with [uv](https://docs.astral.sh/uv/)):
 ```bash
+pip install uv   # if uv is not installed yet
 uv venv --python 3.12
 source .venv/bin/activate
 uv pip install -r requirements.txt
