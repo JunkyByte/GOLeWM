@@ -29,9 +29,7 @@ def init_slot_attention_(corrector, initializer):
     """Xavier the corrector, then restore GRU and slot-init parameters."""
     init_xavier_(corrector)
     init_xavier_(initializer)
-    torch.nn.init.zeros_(corrector.gru.bias_ih)
-    torch.nn.init.zeros_(corrector.gru.bias_hh)
-    torch.nn.init.orthogonal_(corrector.gru.weight_hh)
+    corrector.init_update_()
     limit = math.sqrt(6.0 / (1 + initializer.slot_dim))
     if hasattr(initializer, "slots_mu"):
         torch.nn.init.uniform_(initializer.slots_mu, -limit, limit)

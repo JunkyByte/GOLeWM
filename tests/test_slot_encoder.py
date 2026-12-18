@@ -193,7 +193,11 @@ def test_learned_init_survives_slot_encoder():
     assert torch.equal(corrector.norm_slot.bias, torch.zeros_like(corrector.norm_slot.bias))
     assert torch.equal(corrector.to_q.bias, torch.zeros_like(corrector.to_q.bias))
     assert torch.equal(corrector.gru.bias_ih, torch.zeros_like(corrector.gru.bias_ih))
-    assert torch.equal(corrector.gru.bias_hh, torch.zeros_like(corrector.gru.bias_hh))
+    d = corrector.slot_dim  # GRUCell gate order: r, z, n; update gate z starts at gru_gate_bias
+    expected_hh = torch.zeros_like(corrector.gru.bias_hh)
+    expected_hh[d:2 * d] = corrector.gru_gate_bias
+    assert torch.equal(corrector.gru.bias_hh, expected_hh)
+    assert not corrector.mlp[-1].weight.any() and not corrector.mlp[-1].bias.any()
     hidden = corrector.gru.weight_hh
     eye = torch.eye(hidden.shape[1], dtype=hidden.dtype)
     assert torch.allclose(hidden.T @ hidden, eye, atol=1e-4)

@@ -77,6 +77,13 @@ def create_segmentation_overlay(images: torch.Tensor, masks: torch.Tensor, backg
     return segmentations
 
 
+def upsample_masks(masks, size: int) -> torch.Tensor:
+    """(T, S, h, w) numpy or tensor -> (T, S, size, size), still summing to 1 over S."""
+    t = torch.as_tensor(masks, dtype=torch.float32)
+    up = F.interpolate(t, size=(size, size), mode="bilinear", align_corners=False).clamp(min=0)
+    return up / up.sum(dim=1, keepdim=True).clamp(min=1e-8)
+
+
 def resize_slot_tensor(x: torch.Tensor, out_h: int, out_w: int) -> torch.Tensor:
     """Resize a (T, num_slots, C, H, W) slot tensor to (T, num_slots, C, out_h, out_w)."""
     T, num_slots, C, H, W = x.shape
